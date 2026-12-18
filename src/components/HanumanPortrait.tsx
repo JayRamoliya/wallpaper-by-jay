@@ -34,7 +34,7 @@ export const HanumanPortrait: React.FC<HanumanPortraitProps> = ({
           onError={() => setHasError(true)}
           className="hanuman-portrait-mask relative h-full w-full select-none object-cover object-center"
           style={{
-            filter: 'contrast(1.04) saturate(1.06) drop-shadow(0 0 28px rgba(234, 88, 12, 0.22))',
+            filter: 'contrast(1.04) saturate(1.06)',
           }}
         />
       ) : (

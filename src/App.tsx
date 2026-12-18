@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -21,79 +21,59 @@ export default function App() {
   const { isPlaying, toggleAudio } = useTempleAudio();
   const [selectedWallpaper, setSelectedWallpaper] = useState<WallpaperItem | null>(null);
   const pageRef = useRef<HTMLDivElement | null>(null);
+  const scrollTweenRef = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion || !pageRef.current) return;
 
     const ctx = gsap.context(() => {
-      gsap.to('.hero-sanctum-stage', {
-        scale: 0.92,
-        opacity: 0.22,
-        y: -40,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero-section',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-
       gsap.from('.gallery-reveal', {
-        y: 28,
+        y: 22,
         opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: 'power3.out',
+        duration: 0.65,
+        ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '#wallpapers-gallery',
-          start: 'top 84%',
+          start: 'top 86%',
           once: true,
-        },
-      });
-
-      gsap.from('.wallpaper-card', {
-        y: 26,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.08,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.gallery-grid-reveal',
-          start: 'top 88%',
-          once: true,
+          fastScrollEnd: true,
         },
       });
 
       gsap.from('.footer-reveal', {
         y: 12,
         opacity: 0,
-        duration: 0.75,
+        duration: 0.6,
         ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '.site-footer',
           start: 'top 95%',
           once: true,
+          fastScrollEnd: true,
         },
       });
     }, pageRef);
 
-    const handleWindowLoad = () => {
-      ScrollTrigger.refresh();
-    };
-    window.addEventListener('load', handleWindowLoad);
-
     return () => {
-      window.removeEventListener('load', handleWindowLoad);
+      scrollTweenRef.current?.kill();
       ctx.revert();
     };
   }, []);
 
-  const handleExploreWallpapers = () => {
+  const handleCategoryChange = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+  }, []);
+
+  const handleClosePreview = useCallback(() => {
+    setSelectedWallpaper(null);
+  }, []);
+
+  const handleExploreWallpapers = useCallback(() => {
     const galleryEl = document.getElementById('wallpapers-gallery');
     if (!galleryEl) return;
 
@@ -103,12 +83,13 @@ export default function App() {
       return;
     }
 
-    gsap.to(window, {
-      duration: 1.05,
+    scrollTweenRef.current?.kill();
+    scrollTweenRef.current = gsap.to(window, {
+      duration: 0.95,
       scrollTo: { y: galleryEl, autoKill: true },
       ease: 'power3.inOut',
     });
-  };
+  }, []);
 
   return (
     <div ref={pageRef} className="relative min-h-screen w-full bg-[#FFFFFF] text-[#171717]">
@@ -164,7 +145,10 @@ export default function App() {
         </section>
 
         {/* Section 3: Daily Divine Wallpapers Gallery (Pure White Theme) */}
-        <WallpaperGallery onPreview={setSelectedWallpaper} />
+        <WallpaperGallery
+          onPreview={setSelectedWallpaper}
+          onCategoryChange={handleCategoryChange}
+        />
       </main>
 
       {/* Pure White Footer with Dark Typography & Golden Attribution Link */}
@@ -190,7 +174,7 @@ export default function App() {
       {/* Section 6: Fullscreen High-Quality Wallpaper Preview */}
       <WallpaperPreviewModal
         wallpaper={selectedWallpaper}
-        onClose={() => setSelectedWallpaper(null)}
+        onClose={handleClosePreview}
       />
     </div>
   );

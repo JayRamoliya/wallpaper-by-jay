@@ -118,17 +118,14 @@
 
 .animate-sacred-rays {
   animation: sacred-rays-drift 140s linear infinite;
-  will-change: transform;
 }
 
 .animate-aura-breathe {
   animation: aura-breathe 6.5s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 .animate-halo-pulse {
   animation: halo-pulse 5.2s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 .animate-sanctuary-enter {
@@ -137,7 +134,11 @@
 
 .animate-scroll-arrow {
   animation: scroll-arrow-float 2.2s ease-in-out infinite;
-  will-change: transform, opacity;
+}
+
+.wallpaper-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 460px;
 }
 
 /* Radial portrait feathering so Hanuman Ji melts naturally into darkness */
@@ -156,6 +157,12 @@
     rgba(0, 0, 0, 0.35) 84%,
     transparent 98%
   );
+}
+
+@media (max-width: 639px) {
+  .animate-sacred-rays {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

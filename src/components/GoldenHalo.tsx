@@ -12,9 +12,6 @@ export const GoldenHalo: React.FC = () => {
       <svg
         viewBox="0 0 800 800"
         className="h-full w-full overflow-visible"
-        style={{
-          filter: 'drop-shadow(0 0 18px rgba(245, 158, 11, 0.35))',
-        }}
       >
         <defs>
           <radialGradient id="halo-ring-glow" cx="50%" cy="50%" r="50%">

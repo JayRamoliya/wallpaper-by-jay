@@ -16,7 +16,10 @@ export interface WallpaperItem {
   id: string;
   title: string;
   category: WallpaperCategory;
+  /** Original full-resolution image path used in fullscreen preview and downloads */
   image: string;
+  /** Optional compressed/resized thumbnail path for gallery cards (falls back to `image`) */
+  thumbnail?: string;
   /** ISO date string in YYYY-MM-DD format (used to sort newest first) */
   date: string;
 }

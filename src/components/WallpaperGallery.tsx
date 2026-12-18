@@ -1,6 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Download, Eye, Loader2 } from 'lucide-react';
 import {
   WALLPAPER_CATEGORIES,
@@ -11,36 +9,35 @@ import {
 } from '../data/wallpapers';
 import { downloadWallpaper } from '../utils/downloadWallpaper';
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface WallpaperGalleryProps {
   onPreview: (wallpaper: WallpaperItem) => void;
+  onCategoryChange?: () => void;
 }
 
 interface WallpaperCardProps {
   wallpaper: WallpaperItem;
   onPreview: (wallpaper: WallpaperItem) => void;
-  onImageLoad: () => void;
 }
 
-const WallpaperCard: React.FC<WallpaperCardProps> = ({
-  wallpaper,
-  onPreview,
-  onImageLoad,
-}) => {
+const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview }) => {
   const [imgError, setImgError] = useState(false);
   const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'done'>('idle');
 
-  const handleDownload = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (downloadState === 'downloading') return;
-    setDownloadState('downloading');
-    await downloadWallpaper(wallpaper);
-    setDownloadState('done');
-    window.setTimeout(() => {
-      setDownloadState('idle');
-    }, 1800);
-  };
+  const handleDownload = useCallback(
+    async (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (downloadState === 'downloading') return;
+      setDownloadState('downloading');
+      await downloadWallpaper(wallpaper);
+      setDownloadState('done');
+      window.setTimeout(() => {
+        setDownloadState('idle');
+      }, 1800);
+    },
+    [downloadState, wallpaper],
+  );
+
+  const thumbnailSrc = wallpaper.thumbnail ?? wallpaper.image;
 
   return (
     <article className="wallpaper-card group flex flex-col overflow-hidden rounded-2xl border border-[#EEEEEE] bg-[#FFFFFF] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B88632]/65 hover:shadow-[0_14px_34px_rgba(184,134,50,0.12)]">
@@ -59,12 +56,13 @@ const WallpaperCard: React.FC<WallpaperCardProps> = ({
       >
         {!imgError ? (
           <img
-            src={wallpaper.image}
+            src={thumbnailSrc}
             alt={`${wallpaper.title} — ${wallpaper.category} devotional wallpaper`}
+            width={600}
+            height={800}
             referrerPolicy="no-referrer"
             loading="lazy"
             decoding="async"
-            onLoad={onImageLoad}
             onError={() => setImgError(true)}
             className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
@@ -126,12 +124,18 @@ const WallpaperCard: React.FC<WallpaperCardProps> = ({
       </div>
     </article>
   );
-};
+});
 
-export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({ onPreview }) => {
+WallpaperCard.displayName = 'WallpaperCard';
+
+export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
+  onPreview,
+  onCategoryChange,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<WallpaperFilterCategory>('All Wallpapers');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const isFirstMountRef = useRef(true);
 
   const sortedWallpapers = useMemo(() => getSortedWallpapers(), []);
 
@@ -181,13 +185,14 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({ onPreview })
     };
   }, [isDropdownOpen]);
 
-  // Refresh ScrollTrigger when filtered grid layout changes
+  // Notify parent once when category filter changes layout height
   useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-    return () => window.cancelAnimationFrame(frameId);
-  }, [selectedCategory, filteredWallpapers.length]);
+    if (isFirstMountRef.current) {
+      isFirstMountRef.current = false;
+      return;
+    }
+    onCategoryChange?.();
+  }, [selectedCategory, onCategoryChange]);
 
   const handleSelectCategory = (category: WallpaperFilterCategory) => {
     setSelectedCategory(category);
@@ -298,7 +303,6 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({ onPreview })
                 key={wallpaper.id}
                 wallpaper={wallpaper}
                 onPreview={onPreview}
-                onImageLoad={() => ScrollTrigger.refresh()}
               />
             ))}
           </div>

@@ -37,10 +37,6 @@ export const RamNaamRing: React.FC<RamNaamRingProps> = ({
       <svg
         viewBox="0 0 800 800"
         className="h-full w-full overflow-visible"
-        style={{
-          filter:
-            'drop-shadow(0 0 8px rgba(249, 115, 22, 0.52)) drop-shadow(0 0 22px rgba(234, 88, 12, 0.28))',
-        }}
       >
         <defs>
           {/* Clockwise circular path starting at 12 o'clock */}

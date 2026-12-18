@@ -41,9 +41,6 @@ export const ScrollIndicator: React.FC<ScrollIndicatorProps> = ({ onExplore }) =
         <span
           aria-hidden="true"
           className="animate-scroll-arrow flex items-center justify-center text-[#F59E0B] transition-colors duration-200 group-hover:text-[#FEF08A]"
-          style={{
-            filter: 'drop-shadow(0 0 8px rgba(245, 158, 11, 0.55))',
-          }}
         >
           <ChevronDown className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.75} />
         </span>

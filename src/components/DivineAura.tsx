@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const DivineAura: React.FC = () => {
-  const rayCount = 24;
+  const rayCount = 16;
   const rays = Array.from({ length: rayCount }, (_, i) => i * (360 / rayCount));
 
   return (
@@ -20,7 +20,7 @@ export const DivineAura: React.FC = () => {
 
       {/* Gentle rotating celestial light rays behind Hanuman Ji */}
       <div
-        className="animate-sacred-rays absolute h-[128%] w-[128%] opacity-30"
+        className="animate-sacred-rays absolute h-[128%] w-[128%] opacity-28"
         style={{
           WebkitMaskImage:
             'radial-gradient(circle, rgba(0,0,0,0.9) 18%, rgba(0,0,0,0.45) 48%, transparent 72%)',
@@ -40,9 +40,9 @@ export const DivineAura: React.FC = () => {
             {rays.map((angle, idx) => (
               <polygon
                 key={angle}
-                points="0,0 -14,-390 14,-390"
+                points="0,0 -16,-390 16,-390"
                 fill="url(#ray-gradient)"
-                opacity={idx % 2 === 0 ? 0.55 : 0.25}
+                opacity={idx % 2 === 0 ? 0.55 : 0.28}
                 transform={`rotate(${angle})`}
               />
             ))}
@@ -50,24 +50,22 @@ export const DivineAura: React.FC = () => {
         </svg>
       </div>
 
-      {/* Breathing Sindoor Orange & Saffron core aura */}
+      {/* Breathing Sindoor Orange & Saffron core aura (soft gradient without blur filter) */}
       <div
-        className="animate-aura-breathe absolute h-[92%] w-[92%] rounded-full"
+        className="animate-aura-breathe absolute h-[96%] w-[96%] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(249, 115, 22, 0.42) 0%, rgba(234, 88, 12, 0.28) 32%, rgba(153, 27, 27, 0.14) 56%, transparent 74%)',
-          filter: 'blur(22px)',
+            'radial-gradient(circle, rgba(249, 115, 22, 0.36) 0%, rgba(234, 88, 12, 0.24) 28%, rgba(153, 27, 27, 0.12) 52%, transparent 72%)',
         }}
       />
 
       {/* Focused golden-saffron inner nimbus directly behind crown & face */}
       <div
-        className="animate-aura-breathe absolute h-[58%] w-[58%] rounded-full"
+        className="animate-aura-breathe absolute h-[62%] w-[62%] rounded-full"
         style={{
           animationDelay: '-2.2s',
           background:
-            'radial-gradient(circle, rgba(251, 191, 36, 0.26) 0%, rgba(245, 158, 11, 0.14) 45%, transparent 72%)',
-          filter: 'blur(14px)',
+            'radial-gradient(circle, rgba(251, 191, 36, 0.24) 0%, rgba(245, 158, 11, 0.12) 44%, transparent 72%)',
         }}
       />
     </div>
