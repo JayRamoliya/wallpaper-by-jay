@@ -118,11 +118,6 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        <div className="font-sans-ui flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#777777] tabular-nums">
-          <span className="font-semibold text-[#B88632]">{wallpaper.id}</span>
-          <span aria-hidden="true">·</span>
-          <span>{wallpaper.category}</span>
-        </div>
 
         <div className="mt-3.5 flex items-center gap-2.5">
           <button

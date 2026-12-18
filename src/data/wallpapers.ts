@@ -44,13 +44,48 @@ export const wallpapers: WallpaperItem[] = [
   },
   {
     id: 'RJ003',
-    category: 'Hanuman',
+    category: 'Krishna',
     image: '/wallpapers/3.jpg',
   },
   {
     id: 'RJ004',
-    category: 'Hanuman',
+    category: 'Krishna',
     image: '/wallpapers/4.jpg',
+  },
+  {
+    id: 'RJ005',
+    category: 'Krishna',
+    image: '/wallpapers/5.jpg',
+  },
+  {
+    id: 'RJ006',
+    category: 'Krishna',
+    image: '/wallpapers/6.jpg',
+  },
+  {
+    id: 'RJ007',
+    category: 'Krishna',
+    image: '/wallpapers/7.jpg',
+  },
+  {
+    id: 'RJ007',
+    category: 'Krishna',
+    image: '/wallpapers/8.jpg',
+  },
+  {
+    id: 'RJ007',
+    category: 'Hanuman',
+    image: '/wallpapers/9.jpg',
+  },
+  {
+    id: 'RJ007',
+    category: 'Hanuman',
+    image: '/wallpapers/10.jpg',
+  },
+  {
+    id: 'RJ007',
+    category: 'Shiv',
+    image: '/wallpapers/11.jpg',
   },
 ];
 
