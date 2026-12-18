@@ -16,11 +16,11 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
-    overflow: hidden;
+    min-height: 100%;
+    overflow-x: clip;
     background-color: var(--temple-obsidian);
     color: var(--parchment-gold);
-    font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 }
 
@@ -34,6 +34,10 @@
 
 .font-editorial {
   font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-sans-ui {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 /* Smooth continuous clockwise rotation for Ram Naam ring */
@@ -94,6 +98,19 @@
   }
 }
 
+/* Smooth vertical float for hero scroll arrow */
+@keyframes scroll-arrow-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
 .animate-ram-naam {
   animation: ram-naam-rotate 52s linear infinite;
   will-change: transform;
@@ -116,6 +133,11 @@
 
 .animate-sanctuary-enter {
   animation: sanctuary-fade-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scroll-arrow {
+  animation: scroll-arrow-float 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 /* Radial portrait feathering so Hanuman Ji melts naturally into darkness */
@@ -141,7 +163,8 @@
   .animate-sacred-rays,
   .animate-aura-breathe,
   .animate-halo-pulse,
-  .animate-sanctuary-enter {
+  .animate-sanctuary-enter,
+  .animate-scroll-arrow {
     animation: none !important;
   }
 }

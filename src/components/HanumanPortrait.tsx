@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
+import { heroConfig } from '../data/heroConfig';
 
-const HANUMAN_PORTRAIT_URL = '/src/assets/images/lord_hanuman_portrait_1797560397639.jpg';
+interface HanumanPortraitProps {
+  imageSrc?: string;
+  altText?: string;
+}
 
-export const HanumanPortrait: React.FC = () => {
+export const HanumanPortrait: React.FC<HanumanPortraitProps> = ({
+  imageSrc = heroConfig.image,
+  altText = heroConfig.alt,
+}) => {
   const [hasError, setHasError] = useState(false);
 
   return (
@@ -19,8 +26,8 @@ export const HanumanPortrait: React.FC = () => {
 
       {!hasError ? (
         <img
-          src={HANUMAN_PORTRAIT_URL}
-          alt="Lord Hanuman in peaceful, divine meditation with a glowing sindoor tilak and antique gold mukut"
+          src={imageSrc}
+          alt={altText}
           referrerPolicy="no-referrer"
           loading="eager"
           decoding="async"

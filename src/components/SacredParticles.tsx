@@ -129,7 +129,7 @@ export const SacredParticles: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-20"
+      className="pointer-events-none absolute inset-0 z-10"
       aria-hidden="true"
     />
   );

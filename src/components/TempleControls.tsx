@@ -38,12 +38,12 @@ export const TempleControls: React.FC<TempleControlsProps> = ({
         type="button"
         onClick={onToggleAudio}
         aria-pressed={isAudioPlaying}
-        aria-label={isAudioPlaying ? 'Mute temple ambiance' : 'Play temple bell and Om ambiance'}
-        title={isAudioPlaying ? 'Mute temple ambiance' : 'Temple bell & Om ambiance'}
-        className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] ${
+        aria-label={isAudioPlaying ? 'Mute sacred Ram chant' : 'Play sacred Ram chant'}
+        title={isAudioPlaying ? 'Mute sacred Ram chant' : 'Play sacred Ram chant'}
+        className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border backdrop-blur-sm transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632] ${
           isAudioPlaying
-            ? 'border-[#F59E0B]/55 bg-[#2A0A05]/80 text-[#FDE68A] shadow-[0_0_16px_rgba(234,88,12,0.3)]'
-            : 'border-[#D4AF37]/20 bg-[#120402]/60 text-[#F7E7CE]/65 hover:border-[#D4AF37]/45 hover:text-[#FDE68A]'
+            ? 'border-[#F59E0B]/65 bg-[#2A0A05]/88 text-[#FDE68A] shadow-[0_4px_16px_rgba(234,88,12,0.28)]'
+            : 'border-[#D4AF37]/35 bg-[#120402]/78 text-[#F7E7CE]/85 shadow-[0_2px_10px_rgba(0,0,0,0.18)] hover:border-[#F59E0B]/65 hover:text-[#FDE68A]'
         }`}
       >
         {isAudioPlaying ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -54,7 +54,7 @@ export const TempleControls: React.FC<TempleControlsProps> = ({
         onClick={toggleFullscreen}
         aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
         title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen sanctuary'}
-        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/20 bg-[#120402]/60 text-[#F7E7CE]/65 transition-all duration-200 hover:border-[#D4AF37]/45 hover:text-[#FDE68A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/35 bg-[#120402]/78 text-[#F7E7CE]/85 shadow-[0_2px_10px_rgba(0,0,0,0.18)] backdrop-blur-sm transition-all duration-200 hover:border-[#F59E0B]/65 hover:text-[#FDE68A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632]"
       >
         {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
       </button>

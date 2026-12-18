@@ -1,10 +1,15 @@
 import React from 'react';
+import { heroConfig } from '../data/heroConfig';
 
 interface RamNaamRingProps {
   repetitions?: number;
+  mantra?: string;
 }
 
-export const RamNaamRing: React.FC<RamNaamRingProps> = ({ repetitions = 12 }) => {
+export const RamNaamRing: React.FC<RamNaamRingProps> = ({
+  repetitions = 12,
+  mantra = heroConfig.ringMantra,
+}) => {
   const radius = 342;
   const dividerRadius = 351;
   const center = 400;
@@ -27,7 +32,7 @@ export const RamNaamRing: React.FC<RamNaamRingProps> = ({ repetitions = 12 }) =>
   return (
     <div
       className="animate-ram-naam pointer-events-none absolute inset-0 flex items-center justify-center"
-      aria-label="Rotating sacred Sri Ram mantra ring"
+      aria-label="Rotating sacred mantra ring"
     >
       <svg
         viewBox="0 0 800 800"
@@ -79,7 +84,7 @@ export const RamNaamRing: React.FC<RamNaamRingProps> = ({ repetitions = 12 }) =>
           strokeWidth="0.9"
         />
 
-        {/* Subtle golden dividers positioned strictly midway between each "श्री राम" */}
+        {/* Subtle golden dividers positioned strictly midway between each mantra */}
         {items.map((item) => (
           <g
             key={`div-${item.index}`}
@@ -93,7 +98,7 @@ export const RamNaamRing: React.FC<RamNaamRingProps> = ({ repetitions = 12 }) =>
           </g>
         ))}
 
-        {/* Repeated "श्री राम" along the circular SVG path */}
+        {/* Repeated mantra along the circular SVG path */}
         {items.map((item) => (
           <text
             key={`ram-${item.index}`}
@@ -108,7 +113,7 @@ export const RamNaamRing: React.FC<RamNaamRingProps> = ({ repetitions = 12 }) =>
               startOffset={item.startOffset}
               textAnchor="middle"
             >
-              श्री राम
+              {mantra}
             </textPath>
           </text>
         ))}
