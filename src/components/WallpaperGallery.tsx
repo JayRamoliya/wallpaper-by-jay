@@ -75,7 +75,7 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        <div>
+        {/* <div>
           <h3 className="font-editorial truncate text-xl font-semibold tracking-tight text-[#171717]">
             {wallpaper.title}
           </h3>
@@ -87,7 +87,7 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
             <span aria-hidden="true">·</span>
             <time dateTime={wallpaper.date}>{formatWallpaperDate(wallpaper.date)}</time>
           </div>
-        </div>
+        </div> */}
 
         <div className="mt-4 flex items-center gap-2.5">
           <button

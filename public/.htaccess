@@ -1,0 +1,13 @@
+# Enable Apache rewrite engine
+RewriteEngine On
+
+# Set the correct base path for the subdomain
+RewriteBase /
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Send all other requests to the React/Vite app
+RewriteRule ^ index.html [L]

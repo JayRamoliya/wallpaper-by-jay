@@ -175,3 +175,42 @@
     animation: none !important;
   }
 }
+
+
+
+
+/* ===== SACRED TEMPLE SCROLLBAR ===== */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #d4af37 #210604;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #210604;
+  border-left: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #f7e7ce,
+    #d4af37,
+    #ea580c
+  );
+  border-radius: 20px;
+  border: 2px solid #210604;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #fff1b8,
+    #f59e0b,
+    #d4af37
+  );
+}
