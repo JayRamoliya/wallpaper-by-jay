@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --temple-obsidian: #050101;
+    --temple-maroon: #210604;
+    --temple-burnt: #4a1205;
+    --sindoor-orange: #ea580c;
+    --saffron-glow: #f59e0b;
+    --antique-gold: #d4af37;
+    --parchment-gold: #f7e7ce;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--temple-obsidian);
+    color: var(--parchment-gold);
+    font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+  }
+}
+
+.font-devanagari {
+  font-family: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+}
+
+.font-devanagari-serif {
+  font-family: 'Noto Serif Devanagari', 'Tiro Devanagari Sanskrit', serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Smooth continuous clockwise rotation for Ram Naam ring */
+@keyframes ram-naam-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Gentle counter-clockwise rotation for light rays */
+@keyframes sacred-rays-drift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Slow breathing sindoor/saffron aura */
+@keyframes aura-breathe {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* Soft pulsing antique gold halo */
+@keyframes halo-pulse {
+  0%,
+  100% {
+    transform: scale(0.988);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.018);
+    opacity: 1;
+  }
+}
+
+/* Gentle entrance reveal for the centerpiece */
+@keyframes sanctuary-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-ram-naam {
+  animation: ram-naam-rotate 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-sacred-rays {
+  animation: sacred-rays-drift 140s linear infinite;
+  will-change: transform;
+}
+
+.animate-aura-breathe {
+  animation: aura-breathe 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-halo-pulse {
+  animation: halo-pulse 5.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-sanctuary-enter {
+  animation: sanctuary-fade-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Radial portrait feathering so Hanuman Ji melts naturally into darkness */
+.hanuman-portrait-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 47% 49% at 50% 50%,
+    #000000 54%,
+    rgba(0, 0, 0, 0.86) 69%,
+    rgba(0, 0, 0, 0.35) 84%,
+    transparent 98%
+  );
+  mask-image: radial-gradient(
+    ellipse 47% 49% at 50% 50%,
+    #000000 54%,
+    rgba(0, 0, 0, 0.86) 69%,
+    rgba(0, 0, 0, 0.35) 84%,
+    transparent 98%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ram-naam,
+  .animate-sacred-rays,
+  .animate-aura-breathe,
+  .animate-halo-pulse,
+  .animate-sanctuary-enter {
+    animation: none !important;
+  }
+}

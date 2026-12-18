@@ -1,0 +1,6 @@
+{
+  "name": "Shri Hanuman Sanctuary",
+  "description": "A serene, cinematic digital temple dedicated to Lord Hanuman, featuring a luminous portrait surrounded by a continuously rotating golden Ram Naam circle.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
