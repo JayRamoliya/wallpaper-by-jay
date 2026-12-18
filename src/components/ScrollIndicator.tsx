@@ -10,7 +10,8 @@ export const ScrollIndicator: React.FC<ScrollIndicatorProps> = ({ onExplore }) =
   return (
     <div className="pointer-events-auto absolute inset-x-0 bottom-4 z-30 flex flex-col items-center px-4 sm:bottom-6">
       <p
-        className="font-devanagari mb-2 text-center text-xs tracking-[0.14em] text-[#FDE68A]/75 sm:mb-2.5 sm:text-sm"
+        lang="hi"
+        className="font-devanagari mb-2 text-center text-xs text-[#FDE68A]/80 sm:mb-2.5 sm:text-sm"
         style={{
           textShadow: '0 0 14px rgba(234, 88, 12, 0.45)',
         }}

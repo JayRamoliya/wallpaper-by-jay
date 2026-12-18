@@ -25,11 +25,17 @@
 }
 
 .font-devanagari {
-  font-family: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+  font-synthesis: none;
+  font-variant-ligatures: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "clig" 1;
 }
 
 .font-devanagari-serif {
-  font-family: 'Noto Serif Devanagari', 'Tiro Devanagari Sanskrit', serif;
+  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+  font-synthesis: none;
+  font-variant-ligatures: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "clig" 1;
 }
 
 .font-editorial {
@@ -123,7 +129,6 @@
 
 .animate-ram-naam {
   animation: ram-naam-rotate 52s linear infinite;
-  will-change: transform;
 }
 
 .animate-sacred-rays {

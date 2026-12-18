@@ -158,7 +158,7 @@ export default function App() {
       {/* Pure White Footer with Dark Typography & Golden Attribution Link */}
       <footer className="site-footer relative z-10 border-t border-[#EEEEEE] bg-[#FFFFFF] px-4 py-10 text-center">
         <div className="footer-reveal mx-auto flex max-w-4xl flex-col items-center gap-2.5">
-          <p className="font-devanagari text-sm tracking-[0.14em] text-[#171717]/80 sm:text-base">
+          <p lang="hi" className="font-devanagari text-sm text-[#171717]/80 sm:text-base">
             {heroConfig.invocation}
           </p>
           <p className="font-sans-ui text-xs tracking-[0.14em] text-[#555555]">
