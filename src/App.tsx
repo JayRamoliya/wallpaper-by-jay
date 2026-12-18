@@ -158,7 +158,7 @@ export default function App() {
             {heroConfig.invocation}
           </p>
           <p className="font-sans-ui text-xs tracking-[0.14em] text-[#555555]">
-            Provided by{' '}
+            Managed by{' '}
             <a
               href="https://ramoliyajay.com"
               target="_blank"
