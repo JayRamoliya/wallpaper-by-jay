@@ -7,6 +7,7 @@ import { GoldenHalo } from './components/GoldenHalo';
 import { HanumanPortrait } from './components/HanumanPortrait';
 import { RamNaamRing } from './components/RamNaamRing';
 import { SacredParticles } from './components/SacredParticles';
+import { SaffronCursor } from './components/SaffronCursor';
 import { ScrollIndicator } from './components/ScrollIndicator';
 import { TempleControls } from './components/TempleControls';
 import { WallpaperGallery } from './components/WallpaperGallery';
@@ -93,6 +94,9 @@ export default function App() {
 
   return (
     <div ref={pageRef} className="relative min-h-screen w-full bg-[#FFFFFF] text-[#171717]">
+      {/* Lightweight devotional saffron cursor glow, trail & flag accent */}
+      <SaffronCursor />
+
       {/* Quiet, unobtrusive temple audio & fullscreen controls */}
       <TempleControls isAudioPlaying={isPlaying} onToggleAudio={toggleAudio} />
 

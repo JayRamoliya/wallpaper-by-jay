@@ -21,6 +21,15 @@ import {
   wallpapers,
 } from '../data/wallpapers';
 import { downloadWallpaper } from '../utils/downloadWallpaper';
+import { WaterRippleHandle, WaterRippleOverlay } from './WaterRippleOverlay';
+
+function canUseHoverRipple(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 interface WallpaperGalleryProps {
   onPreview: (wallpaper: WallpaperItem) => void;
@@ -35,14 +44,18 @@ interface WallpaperCardProps {
 const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [rippleActive, setRippleActive] = useState(false);
   const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'done'>('idle');
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const rippleRef = useRef<WaterRippleHandle | null>(null);
+  const entryPointRef = useRef<{ x: number; y: number } | null>(null);
 
   const thumbnailSrc = wallpaper.thumbnail ?? wallpaper.image;
 
   // Handle already-cached images without flashing a skeleton
   useEffect(() => {
     setImgError(false);
+    setRippleActive(false);
     const imgEl = imgRef.current;
     if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
       setImgLoaded(true);
@@ -65,6 +78,48 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
     [downloadState, wallpaper],
   );
 
+  const handleMouseEnter = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!imgLoaded || imgError || !canUseHoverRipple()) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const pt = {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height,
+      };
+      entryPointRef.current = pt;
+
+      if (rippleRef.current) {
+        rippleRef.current.disturb(pt.x, pt.y);
+      } else {
+        setRippleActive(true);
+      }
+    },
+    [imgLoaded, imgError],
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!rippleActive || !rippleRef.current) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      rippleRef.current.disturb(
+        (e.clientX - rect.left) / rect.width,
+        (e.clientY - rect.top) / rect.height,
+      );
+    },
+    [rippleActive],
+  );
+
+  const handleMouseLeave = useCallback(() => {
+    rippleRef.current?.release();
+  }, []);
+
+  const handleRippleSettled = useCallback(() => {
+    setRippleActive(false);
+  }, []);
+
   return (
     <article className="wallpaper-card group flex flex-col overflow-hidden rounded-2xl border border-[#EEEEEE] bg-[#FFFFFF] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B88632]/65 hover:shadow-[0_14px_34px_rgba(184,134,50,0.12)]">
       <div
@@ -77,6 +132,9 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
             onPreview(wallpaper);
           }
         }}
+        onMouseEnter={handleMouseEnter}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
         aria-label={`View ${wallpaper.id} ${wallpaper.category} wallpaper`}
         className="relative aspect-[3/4] w-full cursor-pointer overflow-hidden bg-[#F3F2EE] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B88632]"
       >
@@ -91,24 +149,34 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
         )}
 
         {!imgError ? (
-          <img
-            ref={imgRef}
-            src={thumbnailSrc}
-            alt={`${wallpaper.category} devotional wallpaper ${wallpaper.id}`}
-            width={600}
-            height={800}
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setImgLoaded(true)}
-            onError={() => {
-              setImgError(true);
-              setImgLoaded(true);
-            }}
-            className={`h-full w-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.04] ${
-              imgLoaded ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          <div className="relative h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+            <img
+              ref={imgRef}
+              src={thumbnailSrc}
+              alt={`${wallpaper.category} devotional wallpaper ${wallpaper.id}`}
+              width={600}
+              height={800}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => {
+                setImgError(true);
+                setImgLoaded(true);
+              }}
+              className={`h-full w-full object-cover object-center transition-opacity duration-500 ease-out ${
+                imgLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+            {rippleActive && (
+              <WaterRippleOverlay
+                ref={rippleRef}
+                imgRef={imgRef}
+                initialPoint={entryPointRef.current}
+                onSettled={handleRippleSettled}
+              />
+            )}
+          </div>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F4] p-6 text-center">
             <span className="font-devanagari text-4xl text-[#B88632]">ॐ</span>
@@ -355,7 +423,7 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
             <div className="gallery-grid-reveal mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3 xl:grid-cols-4">
               {paginatedWallpapers.map((wallpaper) => (
                 <WallpaperCard
-                  key={wallpaper.id}
+                  key={`${wallpaper.id}-${wallpaper.image}`}
                   wallpaper={wallpaper}
                   onPreview={onPreview}
                 />
