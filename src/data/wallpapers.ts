@@ -14,74 +14,134 @@ export type WallpaperFilterCategory = (typeof WALLPAPER_CATEGORIES)[number];
 
 export interface WallpaperItem {
   id: string;
-  title: string;
-  category: WallpaperCategory;
+  category: string;
   /** Original full-resolution image path used in fullscreen preview and downloads */
   image: string;
   /** Optional compressed/resized thumbnail path for gallery cards (falls back to `image`) */
   thumbnail?: string;
-  /** ISO date string in YYYY-MM-DD format (used to sort newest first) */
-  date: string;
 }
 
+export const WALLPAPERS_PER_PAGE = 12;
+
 /**
- * Manual Daily Wallpaper Registry
+ * Manual Wallpaper Registry
  *
- * How to add a new daily wallpaper:
- * 1. Place your high-resolution image inside `public/wallpapers/` (e.g. `public/wallpapers/ram-001.jpg`).
- * 2. Add a new entry object below with `id`, `title`, `category`, `image` ("/wallpapers/..."), and `date` ("YYYY-MM-DD").
- * 3. Wallpapers are automatically sorted newest first by `date`.
+ * How to add a new wallpaper:
+ * 1. Place your high-resolution image inside `public/wallpapers/` (e.g. `public/wallpapers/5.jpg`).
+ * 2. Append a new entry object at the bottom below with a unique `id`, `category`, and `image`.
+ * 3. Newly appended entries automatically appear first in the gallery.
  */
 export const wallpapers: WallpaperItem[] = [
   {
     id: 'RJ001',
-    title: 'Divine Hanuman',
     category: 'Hanuman',
     image: '/wallpapers/1.jpg',
-    date: '2026-12-17',
   },
   {
-    id: 'RJ001',
-    title: 'Divine Hanuman',
+    id: 'RJ002',
     category: 'Hanuman',
     image: '/wallpapers/2.jpg',
-    date: '2026-12-17',
   },
   {
-    id: 'RJ001',
-    title: 'Divine Hanuman',
+    id: 'RJ003',
     category: 'Hanuman',
     image: '/wallpapers/3.jpg',
-    date: '2026-12-17',
   },
   {
-    id: 'RJ001',
-    title: 'Divine Hanuman',
+    id: 'RJ004',
     category: 'Hanuman',
     image: '/wallpapers/4.jpg',
-    date: '2026-12-17',
   },
 ];
 
-export function getSortedWallpapers(items: WallpaperItem[] = wallpapers): WallpaperItem[] {
-  return [...items].sort((a, b) => {
-    const dateCompare = b.date.localeCompare(a.date);
-    if (dateCompare !== 0) return dateCompare;
-    return b.id.localeCompare(a.id);
-  });
+const KNOWN_CATEGORIES = new Set<string>(
+  WALLPAPER_CATEGORIES.filter((cat) => cat !== 'All Wallpapers'),
+);
+
+/**
+ * Returns wallpapers with newest manually appended entries first, based strictly on array order.
+ */
+export function getOrderedWallpapers(items: readonly WallpaperItem[] = wallpapers): WallpaperItem[] {
+  return [...items].reverse();
 }
 
-export function formatWallpaperDate(dateStr: string): string {
-  const parts = dateStr.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) {
-    return dateStr;
+export function getCategoryCounts(items: readonly WallpaperItem[] = wallpapers): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const cat of WALLPAPER_CATEGORIES) {
+    counts.set(cat, 0);
   }
-  const [year, month, day] = parts;
-  const utcDate = new Date(Date.UTC(year, month - 1, day));
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(utcDate);
+  counts.set('All Wallpapers', items.length);
+  for (const item of items) {
+    const targetCategory = KNOWN_CATEGORIES.has(item.category) ? item.category : 'Other';
+    counts.set(targetCategory, (counts.get(targetCategory) ?? 0) + 1);
+  }
+  return counts;
+}
+
+export function filterWallpapersByCategory(
+  items: readonly WallpaperItem[],
+  category: WallpaperFilterCategory,
+): WallpaperItem[] {
+  if (category === 'All Wallpapers') {
+    return [...items];
+  }
+  if (category === 'Other') {
+    return items.filter(
+      (item) => item.category === 'Other' || !KNOWN_CATEGORIES.has(item.category),
+    );
+  }
+  return items.filter((item) => item.category === category);
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+}
+
+export function paginateWallpapers<T>(
+  items: readonly T[],
+  requestedPage: number,
+  pageSize: number = WALLPAPERS_PER_PAGE,
+): PaginatedResult<T> {
+  const totalItems = items.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const currentPage = Math.min(Math.max(1, requestedPage), totalPages);
+  const startIndex = (currentPage - 1) * pageSize;
+
+  return {
+    items: items.slice(startIndex, startIndex + pageSize),
+    currentPage,
+    totalPages,
+    totalItems,
+  };
+}
+
+export type PaginationToken = number | 'ellipsis';
+
+export function getPaginationRange(currentPage: number, totalPages: number): PaginationToken[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const tokens: PaginationToken[] = [1];
+
+  if (currentPage > 3) {
+    tokens.push('ellipsis');
+  }
+
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+
+  for (let page = start; page <= end; page++) {
+    tokens.push(page);
+  }
+
+  if (currentPage < totalPages - 2) {
+    tokens.push('ellipsis');
+  }
+
+  tokens.push(totalPages);
+  return tokens;
 }

@@ -111,6 +111,16 @@
   }
 }
 
+/* Compositor-only light-grey skeleton shimmer for loading thumbnails */
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 .animate-ram-naam {
   animation: ram-naam-rotate 52s linear infinite;
   will-change: transform;
@@ -134,6 +144,10 @@
 
 .animate-scroll-arrow {
   animation: scroll-arrow-float 2.2s ease-in-out infinite;
+}
+
+.animate-skeleton-shimmer {
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
 .wallpaper-card {
@@ -171,7 +185,8 @@
   .animate-aura-breathe,
   .animate-halo-pulse,
   .animate-sanctuary-enter,
-  .animate-scroll-arrow {
+  .animate-scroll-arrow,
+  .animate-skeleton-shimmer {
     animation: none !important;
   }
 }

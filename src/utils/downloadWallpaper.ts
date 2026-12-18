@@ -9,12 +9,8 @@ function getFileExtension(imagePath: string): string {
 }
 
 function buildDownloadFilename(wallpaper: WallpaperItem): string {
-  const safeTitle = wallpaper.title
-    .trim()
-    .replace(/[^a-zA-Z0-9\s-]/g, '')
-    .replace(/\s+/g, '-');
   const ext = getFileExtension(wallpaper.image);
-  return safeTitle ? `${wallpaper.id}-${safeTitle}${ext}` : `${wallpaper.id}${ext}`;
+  return `${wallpaper.id}${ext}`;
 }
 
 export async function downloadWallpaper(wallpaper: WallpaperItem): Promise<void> {

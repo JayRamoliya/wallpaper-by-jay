@@ -1,11 +1,24 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Download, Eye, Loader2 } from 'lucide-react';
 import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  Loader2,
+} from 'lucide-react';
+import {
+  WALLPAPERS_PER_PAGE,
   WALLPAPER_CATEGORIES,
   WallpaperFilterCategory,
   WallpaperItem,
-  formatWallpaperDate,
-  getSortedWallpapers,
+  filterWallpapersByCategory,
+  getCategoryCounts,
+  getOrderedWallpapers,
+  getPaginationRange,
+  paginateWallpapers,
+  wallpapers,
 } from '../data/wallpapers';
 import { downloadWallpaper } from '../utils/downloadWallpaper';
 
@@ -20,8 +33,23 @@ interface WallpaperCardProps {
 }
 
 const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'done'>('idle');
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  const thumbnailSrc = wallpaper.thumbnail ?? wallpaper.image;
+
+  // Handle already-cached images without flashing a skeleton
+  useEffect(() => {
+    setImgError(false);
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [thumbnailSrc]);
 
   const handleDownload = useCallback(
     async (e: React.MouseEvent) => {
@@ -37,8 +65,6 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
     [downloadState, wallpaper],
   );
 
-  const thumbnailSrc = wallpaper.thumbnail ?? wallpaper.image;
-
   return (
     <article className="wallpaper-card group flex flex-col overflow-hidden rounded-2xl border border-[#EEEEEE] bg-[#FFFFFF] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B88632]/65 hover:shadow-[0_14px_34px_rgba(184,134,50,0.12)]">
       <div
@@ -51,45 +77,54 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
             onPreview(wallpaper);
           }
         }}
-        aria-label={`View ${wallpaper.title} wallpaper`}
-        className="relative aspect-[3/4] w-full cursor-pointer overflow-hidden bg-[#F7F6F3] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B88632]"
+        aria-label={`View ${wallpaper.id} ${wallpaper.category} wallpaper`}
+        className="relative aspect-[3/4] w-full cursor-pointer overflow-hidden bg-[#F3F2EE] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B88632]"
       >
+        {/* Subtle light-grey skeleton shimmer while thumbnail loads */}
+        {!imgLoaded && !imgError && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 overflow-hidden bg-[#F0EFEA]"
+          >
+            <div className="animate-skeleton-shimmer h-full w-full bg-gradient-to-r from-transparent via-[#FFFFFF]/70 to-transparent" />
+          </div>
+        )}
+
         {!imgError ? (
           <img
+            ref={imgRef}
             src={thumbnailSrc}
-            alt={`${wallpaper.title} — ${wallpaper.category} devotional wallpaper`}
+            alt={`${wallpaper.category} devotional wallpaper ${wallpaper.id}`}
             width={600}
             height={800}
             referrerPolicy="no-referrer"
             loading="lazy"
             decoding="async"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            onLoad={() => setImgLoaded(true)}
+            onError={() => {
+              setImgError(true);
+              setImgLoaded(true);
+            }}
+            className={`h-full w-full object-cover object-center transition-all duration-500 ease-out group-hover:scale-[1.04] ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F4] p-6 text-center">
             <span className="font-devanagari text-4xl text-[#B88632]">ॐ</span>
-            <p className="font-editorial mt-3 text-lg text-[#171717]">{wallpaper.title}</p>
+            <p className="font-editorial mt-3 text-lg text-[#171717]">{wallpaper.id}</p>
           </div>
         )}
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        {/* <div>
-          <h3 className="font-editorial truncate text-xl font-semibold tracking-tight text-[#171717]">
-            {wallpaper.title}
-          </h3>
+        <div className="font-sans-ui flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#777777] tabular-nums">
+          <span className="font-semibold text-[#B88632]">{wallpaper.id}</span>
+          <span aria-hidden="true">·</span>
+          <span>{wallpaper.category}</span>
+        </div>
 
-          <div className="font-sans-ui mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#777777] tabular-nums">
-            <span className="font-medium text-[#B88632]">{wallpaper.id}</span>
-            <span aria-hidden="true">·</span>
-            <span>{wallpaper.category}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={wallpaper.date}>{formatWallpaperDate(wallpaper.date)}</time>
-          </div>
-        </div> */}
-
-        <div className="mt-4 flex items-center gap-2.5">
+        <div className="mt-3.5 flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => onPreview(wallpaper)}
@@ -133,30 +168,33 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
   onCategoryChange,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<WallpaperFilterCategory>('All Wallpapers');
+  const [currentPage, setCurrentPage] = useState(1);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstMountRef = useRef(true);
 
-  const sortedWallpapers = useMemo(() => getSortedWallpapers(), []);
+  const orderedWallpapers = useMemo(() => getOrderedWallpapers(wallpapers), []);
+  const categoryCounts = useMemo(() => getCategoryCounts(orderedWallpapers), [orderedWallpapers]);
 
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<WallpaperFilterCategory, number>();
-    for (const cat of WALLPAPER_CATEGORIES) {
-      counts.set(cat, 0);
-    }
-    counts.set('All Wallpapers', sortedWallpapers.length);
-    for (const item of sortedWallpapers) {
-      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    }
-    return counts;
-  }, [sortedWallpapers]);
+  const filteredWallpapers = useMemo(
+    () => filterWallpapersByCategory(orderedWallpapers, selectedCategory),
+    [orderedWallpapers, selectedCategory],
+  );
 
-  const filteredWallpapers = useMemo(() => {
-    if (selectedCategory === 'All Wallpapers') {
-      return sortedWallpapers;
-    }
-    return sortedWallpapers.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory, sortedWallpapers]);
+  const {
+    items: paginatedWallpapers,
+    currentPage: safeCurrentPage,
+    totalPages,
+  } = useMemo(
+    () => paginateWallpapers(filteredWallpapers, currentPage, WALLPAPERS_PER_PAGE),
+    [filteredWallpapers, currentPage],
+  );
+
+  const paginationTokens = useMemo(
+    () => getPaginationRange(safeCurrentPage, totalPages),
+    [safeCurrentPage, totalPages],
+  );
 
   // Close dropdown on outside click or Escape key
   useEffect(() => {
@@ -185,24 +223,45 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
     };
   }, [isDropdownOpen]);
 
-  // Notify parent once when category filter changes layout height
+  // Notify parent once when category or page changes layout height
   useEffect(() => {
     if (isFirstMountRef.current) {
       isFirstMountRef.current = false;
       return;
     }
     onCategoryChange?.();
-  }, [selectedCategory, onCategoryChange]);
+  }, [selectedCategory, safeCurrentPage, onCategoryChange]);
 
-  const handleSelectCategory = (category: WallpaperFilterCategory) => {
+  const handleSelectCategory = useCallback((category: WallpaperFilterCategory) => {
     setSelectedCategory(category);
+    setCurrentPage(1);
     setIsDropdownOpen(false);
-  };
+  }, []);
+
+  const handlePageChange = useCallback(
+    (nextPage: number) => {
+      const clamped = Math.min(Math.max(1, nextPage), totalPages);
+      if (clamped === safeCurrentPage) return;
+      setCurrentPage(clamped);
+
+      const sectionEl = sectionRef.current;
+      if (sectionEl) {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const targetTop = sectionEl.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: targetTop,
+          behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [safeCurrentPage, totalPages],
+  );
 
   const selectedCount = categoryCounts.get(selectedCategory) ?? 0;
 
   return (
     <section
+      ref={sectionRef}
       id="wallpapers-gallery"
       aria-labelledby="gallery-heading"
       className="relative z-10 min-h-[100dvh] w-full bg-[#FFFFFF] px-4 pt-16 pb-20 sm:px-8 sm:pt-24 sm:pb-24"
@@ -296,16 +355,82 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
         </div>
 
         {/* Wallpapers Grid or Empty State */}
-        {filteredWallpapers.length > 0 ? (
-          <div className="gallery-grid-reveal mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredWallpapers.map((wallpaper) => (
-              <WallpaperCard
-                key={wallpaper.id}
-                wallpaper={wallpaper}
-                onPreview={onPreview}
-              />
-            ))}
-          </div>
+        {paginatedWallpapers.length > 0 ? (
+          <>
+            <div className="gallery-grid-reveal mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3 xl:grid-cols-4">
+              {paginatedWallpapers.map((wallpaper) => (
+                <WallpaperCard
+                  key={wallpaper.id}
+                  wallpaper={wallpaper}
+                  onPreview={onPreview}
+                />
+              ))}
+            </div>
+
+            {/* Pagination Bar */}
+            <nav
+              aria-label="Wallpaper gallery pagination"
+              className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#EEEEEE] pt-8 sm:mt-14 sm:flex-row"
+            >
+              <p className="font-sans-ui text-xs text-[#777777] tabular-nums sm:text-sm">
+                Page <span className="font-semibold text-[#171717]">{safeCurrentPage}</span> of{' '}
+                <span className="font-semibold text-[#171717]">{totalPages}</span>
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(safeCurrentPage - 1)}
+                  disabled={safeCurrentPage <= 1}
+                  aria-label="Previous page"
+                  className="font-sans-ui flex min-h-[42px] cursor-pointer items-center gap-1 rounded-lg border border-[#EEEEEE] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium whitespace-nowrap text-[#222222] transition-colors duration-200 hover:border-[#B88632] hover:text-[#B88632] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#EEEEEE] disabled:hover:text-[#222222] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632]"
+                >
+                  <ChevronLeft className="h-4 w-4 shrink-0" />
+                  <span>Previous</span>
+                </button>
+
+                <div className="flex items-center gap-1 sm:gap-1.5">
+                  {paginationTokens.map((token, idx) =>
+                    token === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        aria-hidden="true"
+                        className="font-sans-ui flex h-[42px] w-8 items-center justify-center text-xs text-[#777777]"
+                      >
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={token}
+                        type="button"
+                        onClick={() => handlePageChange(token)}
+                        aria-label={`Page ${token}`}
+                        aria-current={token === safeCurrentPage ? 'page' : undefined}
+                        className={`font-sans-ui flex h-[42px] min-w-[42px] cursor-pointer items-center justify-center rounded-lg border px-3 text-xs font-medium tabular-nums transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632] ${
+                          token === safeCurrentPage
+                            ? 'border-[#B88632] bg-[#B88632] text-[#FFFFFF] shadow-[0_4px_14px_rgba(184,134,50,0.24)]'
+                            : 'border-[#EEEEEE] bg-[#FFFFFF] text-[#222222] hover:border-[#B88632] hover:text-[#B88632]'
+                        }`}
+                      >
+                        {token}
+                      </button>
+                    ),
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(safeCurrentPage + 1)}
+                  disabled={safeCurrentPage >= totalPages}
+                  aria-label="Next page"
+                  className="font-sans-ui flex min-h-[42px] cursor-pointer items-center gap-1 rounded-lg border border-[#EEEEEE] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium whitespace-nowrap text-[#222222] transition-colors duration-200 hover:border-[#B88632] hover:text-[#B88632] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#EEEEEE] disabled:hover:text-[#222222] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632]"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4 shrink-0" />
+                </button>
+              </div>
+            </nav>
+          </>
         ) : (
           <div className="mt-12 flex flex-col items-center justify-center rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] px-6 py-16 text-center">
             <span className="font-devanagari text-3xl text-[#B88632]">ॐ</span>
