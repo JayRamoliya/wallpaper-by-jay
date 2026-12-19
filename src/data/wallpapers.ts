@@ -6,6 +6,7 @@ export const WALLPAPER_CATEGORIES = [
   'Shiv',
   'Ganesh',
   'Durga',
+  'Shrinathji',
   'Other',
 ] as const;
 
@@ -51,6 +52,246 @@ export const wallpapers: WallpaperItem[] = [
     id: 'RJ004',
     category: 'Hanuman',
     image: '/wallpapers/4.jpg',
+  },
+  {
+    id: 'RJ005',
+    category: 'Krishna',
+    image: '/wallpapers/5.jpg',
+  },
+  {
+    id: 'RJ006',
+    category: 'Shiv',
+    image: '/wallpapers/6.jpg',
+  },
+  {
+    id: 'RJ007',
+    category: 'Krishna',
+    image: '/wallpapers/7.jpg',
+  },
+  {
+    id: 'RJ008',
+    category: 'Krishna',
+    image: '/wallpapers/8.jpg',
+  },
+  {
+    id: 'RJ009',
+    category: 'Hanuman',
+    image: '/wallpapers/9.jpg',
+  },
+  {
+    id: 'RJ010',
+    category: 'Hanuman',
+    image: '/wallpapers/10.jpg',
+  },
+  {
+    id: 'RJ011',
+    category: 'Hanuman',
+    image: '/wallpapers/11.jpg',
+  },
+  {
+    id: 'RJ012',
+    category: 'Krishna',
+    image: '/wallpapers/12.jpg',
+  },
+  {
+    id: 'RJ013',
+    category: 'Shrinathji',
+    image: '/wallpapers/13.jpg',
+  },
+  {
+    id: 'RJ014',
+    category: 'Krishna',
+    image: '/wallpapers/14.jpg',
+  },
+  {
+    id: 'RJ015',
+    category: 'Krishna',
+    image: '/wallpapers/15.jpg',
+  },
+  {
+    id: 'RJ016',
+    category: 'Krishna',
+    image: '/wallpapers/16.jpg',
+  },
+  {
+    id: 'RJ017',
+    category: 'Krishna',
+    image: '/wallpapers/17.jpg',
+  },
+  {
+    id: 'RJ018',
+    category: 'Shrinathji',
+    image: '/wallpapers/18.jpg',
+  },
+  {
+    id: 'RJ019',
+    category: 'Krishna',
+    image: '/wallpapers/19.jpg',
+  },
+  {
+    id: 'RJ020',
+    category: 'Krishna',
+    image: '/wallpapers/20.jpg',
+  },
+  {
+    id: 'RJ021',
+    category: 'Krishna',
+    image: '/wallpapers/21.jpg',
+  },
+  {
+    id: 'RJ022',
+    category: 'Shiv',
+    image: '/wallpapers/22.jpg',
+  },
+  {
+    id: 'RJ023',
+    category: 'Shiv',
+    image: '/wallpapers/23.jpg',
+  },
+  {
+    id: 'RJ024',
+    category: 'Shiv',
+    image: '/wallpapers/24.jpg',
+  },
+  {
+    id: 'RJ025',
+    category: 'Shiv',
+    image: '/wallpapers/25.jpg',
+  },
+  {
+    id: 'RJ026',
+    category: 'Krishna',
+    image: '/wallpapers/26.jpg',
+  },
+  {
+    id: 'RJ027',
+    category: 'Krishna',
+    image: '/wallpapers/27.jpg',
+  },
+  {
+    id: 'RJ028',
+    category: 'Krishna',
+    image: '/wallpapers/28.jpg',
+  },
+  {
+    id: 'RJ029',
+    category: 'Krishna',
+    image: '/wallpapers/29.jpg',
+  },
+  {
+    id: 'RJ030',
+    category: 'Krishna',
+    image: '/wallpapers/30.jpg',
+  },
+  {
+    id: 'RJ031',
+    category: 'Krishna',
+    image: '/wallpapers/31.jpg',
+  },
+  {
+    id: 'RJ032',
+    category: 'Krishna',
+    image: '/wallpapers/32.jpg',
+  },
+  {
+    id: 'RJ033',
+    category: 'Krishna',
+    image: '/wallpapers/33.jpg',
+  },
+  {
+    id: 'RJ034',
+    category: 'Krishna',
+    image: '/wallpapers/34.jpg',
+  },
+  {
+    id: 'RJ035',
+    category: 'Krishna',
+    image: '/wallpapers/35.jpg',
+  },
+  {
+    id: 'RJ036',
+    category: 'Krishna',
+    image: '/wallpapers/36.jpg',
+  },
+  {
+    id: 'RJ037',
+    category: 'Krishna',
+    image: '/wallpapers/37.jpg',
+  },
+  {
+    id: 'RJ038',
+    category: 'Krishna',
+    image: '/wallpapers/38.jpg',
+  },
+  {
+    id: 'RJ039',
+    category: 'Krishna',
+    image: '/wallpapers/39.jpg',
+  },
+  {
+    id: 'RJ040',
+    category: 'Krishna',
+    image: '/wallpapers/40.jpg',
+  },
+  {
+    id: 'RJ041',
+    category: 'Krishna',
+    image: '/wallpapers/41.jpg',
+  },
+  {
+    id: 'RJ042',
+    category: 'Krishna',
+    image: '/wallpapers/42.jpg',
+  },
+  {
+    id: 'RJ043',
+    category: 'Krishna',
+    image: '/wallpapers/43.jpg',
+  },
+  {
+    id: 'RJ044',
+    category: 'Krishna',
+    image: '/wallpapers/44.jpg',
+  },
+  {
+    id: 'RJ045',
+    category: 'Krishna',
+    image: '/wallpapers/45.jpg',
+  },
+  {
+    id: 'RJ046',
+    category: 'Krishna',
+    image: '/wallpapers/46.jpg',
+  },
+  {
+    id: 'RJ047',
+    category: 'Krishna',
+    image: '/wallpapers/47.jpg',
+  },
+  {
+    id: 'RJ048',
+    category: 'Krishna',
+    image: '/wallpapers/48.jpg',
+  },
+  {
+    id: 'RJ049',
+    category: 'Krishna',
+    image: '/wallpapers/49.jpg',
+  },
+  {
+    id: 'RJ050',
+    category: 'Krishna',
+    image: '/wallpapers/50.jpg',
+  },
+  {
+    id: 'RJ051',
+    category: 'Krishna',
+    image: '/wallpapers/51.jpg',
+  },
+  {
+    id: 'RJ052',
+    category: 'Krishna',
+    image: '/wallpapers/52.jpg',
   },
 ];
 
