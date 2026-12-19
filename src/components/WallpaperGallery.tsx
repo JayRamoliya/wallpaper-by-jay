@@ -66,7 +66,7 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
   );
 
   return (
-    <article className="wallpaper-card group flex flex-col overflow-hidden rounded-2xl border border-[#EEEEEE] bg-[#FFFFFF] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B88632]/65 hover:shadow-[0_14px_34px_rgba(184,134,50,0.12)]">
+    <article className="wallpaper-card group flex flex-col overflow-hidden rounded-xl border border-[#EEEEEE] bg-[#FFFFFF] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B88632]/65 hover:shadow-[0_14px_34px_rgba(184,134,50,0.12)] sm:rounded-2xl">
       <div
         role="button"
         tabIndex={0}
@@ -110,30 +110,38 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
             }`}
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F4] p-6 text-center">
-            <span className="font-devanagari text-4xl text-[#B88632]">ॐ</span>
-            <p className="font-editorial mt-3 text-lg text-[#171717]">{wallpaper.id}</p>
+          <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F4] p-4 text-center sm:p-6">
+            <span className="font-devanagari text-3xl text-[#B88632] sm:text-4xl">ॐ</span>
+            <p className="font-editorial mt-2 text-base text-[#171717] sm:mt-3 sm:text-lg">
+              {wallpaper.id}
+            </p>
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+      <div className="flex flex-1 flex-col justify-between p-2 min-[360px]:p-2.5 sm:p-4 lg:p-3.5 xl:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-sans-ui truncate text-[11px] font-semibold tracking-wide text-[#171717] tabular-nums sm:text-xs">
+            {wallpaper.id}
+          </span>
+        </div>
 
-        <div className="mt-3.5 flex items-center gap-2.5">
+        <div className="mt-2 flex items-center gap-1 min-[360px]:gap-1.5 sm:mt-3 sm:gap-2 xl:gap-2.5">
           <button
             type="button"
             onClick={() => onPreview(wallpaper)}
-            className="font-sans-ui flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#EEEEEE] bg-[#FFFFFF] px-3 py-2 text-xs font-medium whitespace-nowrap text-[#222222] transition-colors duration-200 hover:border-[#B88632] hover:text-[#B88632] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632]"
+            aria-label={`View ${wallpaper.id} wallpaper`}
+            className="font-sans-ui flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#EEEEEE] bg-[#FFFFFF] px-0 text-xs font-medium whitespace-nowrap text-[#222222] transition-colors duration-200 hover:border-[#B88632] hover:text-[#B88632] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632] min-[360px]:w-9 sm:h-auto sm:min-h-[42px] sm:w-auto sm:flex-1 sm:px-2.5 sm:py-2 xl:px-3"
           >
             <Eye className="h-3.5 w-3.5 shrink-0" />
-            <span>View</span>
+            <span className="hidden sm:inline">View</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownload}
             disabled={downloadState === 'downloading'}
-            className="font-sans-ui flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#B88632] bg-[#B88632] px-3 py-2 text-xs font-medium whitespace-nowrap text-[#FFFFFF] transition-colors duration-200 hover:border-[#9E7024] hover:bg-[#9E7024] disabled:cursor-wait disabled:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632]"
+            className="font-sans-ui flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[#B88632] bg-[#B88632] px-1.5 text-[11px] font-medium whitespace-nowrap text-[#FFFFFF] transition-colors duration-200 hover:border-[#9E7024] hover:bg-[#9E7024] disabled:cursor-wait disabled:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B88632] min-[360px]:gap-1.5 min-[360px]:px-2 sm:h-auto sm:min-h-[42px] sm:px-2.5 sm:py-2 sm:text-xs xl:px-3"
           >
             {downloadState === 'downloading' ? (
               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -142,7 +150,7 @@ const WallpaperCard: React.FC<WallpaperCardProps> = memo(({ wallpaper, onPreview
             ) : (
               <Download className="h-3.5 w-3.5 shrink-0" />
             )}
-            <span>
+            <span className="truncate">
               {downloadState === 'downloading'
                 ? 'Saving...'
                 : downloadState === 'done'
@@ -168,6 +176,7 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstMountRef = useRef(true);
+  const pendingScrollRef = useRef(false);
 
   const orderedWallpapers = useMemo(() => getOrderedWallpapers(wallpapers), []);
   const categoryCounts = useMemo(() => getCategoryCounts(orderedWallpapers), [orderedWallpapers]);
@@ -218,36 +227,70 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
     };
   }, [isDropdownOpen]);
 
-  // Notify parent once when category or page changes layout height
+  const scrollToGalleryTop = useCallback(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sectionTop = sectionEl.getBoundingClientRect().top + window.scrollY;
+    // Stay strictly at or below the gallery section top so we never scroll into the hero
+    const targetTop = Math.max(0, sectionTop);
+
+    if (Math.abs(window.scrollY - targetTop) <= 8) return;
+
+    window.scrollTo({
+      top: targetTop,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  }, []);
+
+  // Scroll to gallery top after React commits new page/category DOM, then notify parent
   useEffect(() => {
     if (isFirstMountRef.current) {
       isFirstMountRef.current = false;
       return;
     }
-    onCategoryChange?.();
-  }, [selectedCategory, safeCurrentPage, onCategoryChange]);
 
-  const handleSelectCategory = useCallback((category: WallpaperFilterCategory) => {
-    setSelectedCategory(category);
-    setCurrentPage(1);
-    setIsDropdownOpen(false);
-  }, []);
+    let rafId = 0;
+    if (pendingScrollRef.current) {
+      pendingScrollRef.current = false;
+      rafId = window.requestAnimationFrame(() => {
+        scrollToGalleryTop();
+      });
+    }
+
+    onCategoryChange?.();
+
+    return () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [selectedCategory, safeCurrentPage, onCategoryChange, scrollToGalleryTop]);
+
+  const handleSelectCategory = useCallback(
+    (category: WallpaperFilterCategory) => {
+      const categoryChanged = category !== selectedCategory;
+      const pageChanged = safeCurrentPage !== 1;
+      setIsDropdownOpen(false);
+
+      if (categoryChanged || pageChanged) {
+        pendingScrollRef.current = true;
+        setSelectedCategory(category);
+        setCurrentPage(1);
+      } else {
+        scrollToGalleryTop();
+      }
+    },
+    [selectedCategory, safeCurrentPage, scrollToGalleryTop],
+  );
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
       const clamped = Math.min(Math.max(1, nextPage), totalPages);
       if (clamped === safeCurrentPage) return;
+      pendingScrollRef.current = true;
       setCurrentPage(clamped);
-
-      const sectionEl = sectionRef.current;
-      if (sectionEl) {
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const targetTop = sectionEl.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({
-          top: targetTop,
-          behavior: reducedMotion ? 'auto' : 'smooth',
-        });
-      }
     },
     [safeCurrentPage, totalPages],
   );
@@ -259,7 +302,7 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
       ref={sectionRef}
       id="wallpapers-gallery"
       aria-labelledby="gallery-heading"
-      className="relative z-10 min-h-[100dvh] w-full bg-[#FFFFFF] px-4 pt-16 pb-20 sm:px-8 sm:pt-24 sm:pb-24"
+      className="relative z-10 min-h-[100dvh] w-full bg-[#FFFFFF] px-3 pt-[72px] pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:px-8 lg:pb-24"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Header (Left) + Category Dropdown Filter (Right) */}
@@ -352,7 +395,7 @@ export const WallpaperGallery: React.FC<WallpaperGalleryProps> = ({
         {/* Wallpapers Grid or Empty State */}
         {paginatedWallpapers.length > 0 ? (
           <>
-            <div className="gallery-grid-reveal mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="gallery-grid-reveal mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4 lg:gap-7">
               {paginatedWallpapers.map((wallpaper) => (
                 <WallpaperCard
                   key={`${wallpaper.id}-${wallpaper.image}`}

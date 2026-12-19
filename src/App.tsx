@@ -23,6 +23,7 @@ export default function App() {
   const [selectedWallpaper, setSelectedWallpaper] = useState<WallpaperItem | null>(null);
   const pageRef = useRef<HTMLDivElement | null>(null);
   const scrollTweenRef = useRef<gsap.core.Tween | null>(null);
+  const refreshTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,14 +61,21 @@ export default function App() {
 
     return () => {
       scrollTweenRef.current?.kill();
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
       ctx.revert();
     };
   }, []);
 
   const handleCategoryChange = useCallback(() => {
-    window.requestAnimationFrame(() => {
+    if (refreshTimerRef.current !== null) {
+      window.clearTimeout(refreshTimerRef.current);
+    }
+    refreshTimerRef.current = window.setTimeout(() => {
+      refreshTimerRef.current = null;
       ScrollTrigger.refresh();
-    });
+    }, 550);
   }, []);
 
   const handleClosePreview = useCallback(() => {

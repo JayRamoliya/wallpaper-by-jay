@@ -157,7 +157,13 @@
 
 .wallpaper-card {
   content-visibility: auto;
-  contain-intrinsic-size: 320px 460px;
+  contain-intrinsic-size: 180px 300px;
+}
+
+@media (min-width: 640px) {
+  .wallpaper-card {
+    contain-intrinsic-size: 320px 460px;
+  }
 }
 
 /* Radial portrait feathering so Hanuman Ji melts naturally into darkness */
